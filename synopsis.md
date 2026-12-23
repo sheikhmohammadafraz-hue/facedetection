@@ -37,8 +37,10 @@ without requiring a hosted application.
    the number of detected faces onto the frame.
 6. The local server streams the annotated frames to the local page as MJPEG.
    Stopping the feed releases the camera.
-7. Vercel serves `index.html` as a static project landing page; its camera
-   control is disabled because hosted servers cannot access the user's webcam.
+7. Vercel serves `index.html` as a static project landing page. The
+   `.vercelignore` file excludes local Python scripts and dependencies from
+   deployment; the hosted camera control is disabled because Vercel cannot
+   access the user's webcam.
 
 ## Tools and Requirements
 
