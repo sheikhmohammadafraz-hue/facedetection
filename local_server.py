@@ -1,3 +1,5 @@
+"""Run the webcam-based face and expression demo on this computer."""
+
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 

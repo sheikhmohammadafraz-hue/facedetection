@@ -2,12 +2,13 @@
 
 ## Abstract
 
-This project is a local web application that uses a computer's webcam to detect
-faces and estimate facial expressions in real time. OpenCV finds face regions
-in each camera frame, and a pretrained vision transformer classifies a face
-crop. The page displays a box around each detected face together with the
-model's top expression estimate and confidence score. Video processing runs on
-the local computer; frames are not saved or sent to a cloud service.
+This project includes a static landing page and a local web application that
+uses a computer's webcam to detect faces and estimate facial expressions in
+real time. OpenCV finds face regions in each camera frame, and a pretrained
+vision transformer classifies a face crop. The local page displays a box around
+each detected face together with the model's top expression estimate and
+confidence score. Vercel hosts the landing page only; the live camera app runs
+on the local computer, so frames are not sent to Vercel or saved.
 
 ## Problem Statement
 
@@ -34,8 +35,10 @@ without requiring a hosted application.
    Predictions are refreshed every five frames to reduce repeated inference.
 5. OpenCV draws face boxes, the top expression estimate, its confidence, and
    the number of detected faces onto the frame.
-6. The server streams the annotated frames to the landing page as MJPEG.
+6. The local server streams the annotated frames to the local page as MJPEG.
    Stopping the feed releases the camera.
+7. Vercel serves `index.html` as a static project landing page; its camera
+   control is disabled because hosted servers cannot access the user's webcam.
 
 ## Tools and Requirements
 
@@ -55,7 +58,7 @@ From the project directory:
 
 ```powershell
 pip install -r requirements.txt
-python app.py
+python local_server.py
 ```
 
 Open [http://127.0.0.1:8000](http://127.0.0.1:8000) and select **Start camera**.
@@ -74,5 +77,5 @@ This is a demonstration of face detection and expression classification, not
 identity recognition. Expression labels are model estimates, not definitive
 readings of a person's emotions. Results may be affected by lighting, pose,
 occlusion, camera quality, and model bias. Inference uses the CPU and may reduce
-the stream frame rate. The app binds to `127.0.0.1`, so it is intended for use
-on the local computer.
+the stream frame rate. The local app binds to `127.0.0.1`; the Vercel deployment
+is a static landing page and does not provide live camera detection.

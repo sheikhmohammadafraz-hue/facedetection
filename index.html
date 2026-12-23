@@ -161,6 +161,12 @@
     }
 
     button:hover { background: #8be8ad; transform: translateY(-1px); }
+    button:disabled, button:disabled:hover {
+      background: #29352d;
+      color: #bbc4bd;
+      cursor: not-allowed;
+      transform: none;
+    }
     button.stop { border: 1px solid #3a443d; background: #222923; color: #d3dad4; }
     button.stop:hover { background: #2a332d; }
 
@@ -191,14 +197,14 @@
 <body>
   <header class="shell">
     <div class="brand"><span class="brand-mark">⌖</span> Local Vision Studio</div>
-    <div class="local-tag"><i></i> Runs on this computer</div>
+    <div class="local-tag"><i></i> <span id="deploymentLabel">Runs on this computer</span></div>
   </header>
 
   <main class="shell">
     <section class="intro">
       <div class="eyebrow">Private by design</div>
       <h1>See the face.<br>Read the expression.</h1>
-      <p>Start your local camera to see detected faces labeled with the model’s estimated expression and confidence.</p>
+      <p>This project detects faces and estimates expressions. The Vercel page is a landing page; live camera processing runs locally on your computer.</p>
     </section>
 
     <section class="studio" aria-label="Live face detection">
@@ -222,7 +228,7 @@
 
     <section class="notes" aria-label="About this demo">
       <div class="note"><strong>Expression estimates</strong><span>Each face shows the model’s top expression prediction and confidence.</span></div>
-      <div class="note"><strong>Local-only</strong><span>The app listens on your computer only; no cloud service is used.</span></div>
+      <div class="note"><strong>Local-only</strong><span>Live camera frames are processed by the local app and are not uploaded or saved.</span></div>
       <div class="note"><strong>To stop</strong><span>Press “Stop camera” or close this browser tab to release the camera. Predictions are estimates, not definitive emotions.</span></div>
     </section>
   </main>
@@ -237,7 +243,18 @@
     const toggleCamera = document.getElementById("toggleCamera");
     const statusText = document.getElementById("statusText");
     const statusDot = document.getElementById("statusDot");
+    const deploymentLabel = document.getElementById("deploymentLabel");
     let active = false;
+
+    const isLocalApp = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+    if (!isLocalApp) {
+      deploymentLabel.textContent = "Vercel landing page";
+      statusText.textContent = "Local app required";
+      messageTitle.textContent = "Live detection runs locally";
+      messageText.textContent = "To use the camera, run `python local_server.py` in the project folder, then open http://127.0.0.1:8000.";
+      toggleCamera.textContent = "Run local app to detect";
+      toggleCamera.disabled = true;
+    }
 
     function stopCamera() {
       active = false;
