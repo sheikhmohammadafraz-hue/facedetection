@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101311">
+  <title>Face &amp; Expression Detection — Local Studio</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #101311;
+      color: #f1f3ef;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 70% 8%, rgba(52, 105, 78, .18), transparent 38rem),
+        #101311;
+    }
+
+    .shell { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+
+    header {
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #252a26;
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 14px; font-weight: 650; letter-spacing: .02em; }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 31px;
+      height: 31px;
+      border: 1px solid #467a5d;
+      border-radius: 9px;
+      color: #7fe0a8;
+      font-size: 16px;
+    }
+
+    .local-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 11px;
+      border: 1px solid #29342d;
+      border-radius: 99px;
+      color: #b6c0b9;
+      font-size: 12px;
+    }
+
+    .local-tag i, .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #6de0a0;
+      box-shadow: 0 0 12px rgba(109, 224, 160, .55);
+    }
+
+    main { padding: 62px 0 72px; }
+    .intro { max-width: 700px; margin: 0 auto 34px; text-align: center; }
+    .eyebrow {
+      color: #82d9a2;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    h1 { margin: 15px 0 12px; font-size: clamp(36px, 5vw, 56px); line-height: 1.08; letter-spacing: -.045em; }
+    .intro p { max-width: 500px; margin: 0 auto; color: #9da69f; font-size: 15px; line-height: 1.7; }
+
+    .studio {
+      overflow: hidden;
+      border: 1px solid #2b312d;
+      border-radius: 16px;
+      background: #171b18;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .26);
+    }
+
+    .studio-bar {
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 19px;
+      border-bottom: 1px solid #282e2a;
+      color: #b9c1bb;
+      font-size: 12px;
+    }
+
+    .live-label { display: flex; align-items: center; gap: 9px; }
+    .status-dot { background: #68716b; box-shadow: none; }
+    .status-dot.active { background: #6de0a0; box-shadow: 0 0 12px rgba(109, 224, 160, .55); }
+    .camera-name { color: #77817a; }
+
+    .viewport {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 260px;
+      aspect-ratio: 16 / 8.6;
+      overflow: hidden;
+      background:
+        linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px),
+        #111512;
+      background-size: 40px 40px;
+    }
+
+    #feed { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: contain; }
+    .placeholder { max-width: 370px; padding: 24px; text-align: center; }
+    .camera-icon {
+      display: grid;
+      place-items: center;
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 18px;
+      border: 1px solid #344139;
+      border-radius: 17px;
+      background: #1a241e;
+      color: #80dba3;
+      font-size: 24px;
+    }
+
+    .placeholder h2 { margin: 0 0 8px; font-size: 16px; font-weight: 600; }
+    .placeholder p { margin: 0; color: #89938c; font-size: 13px; line-height: 1.6; }
+    .error { color: #ff9a91 !important; }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 19px;
+      border-top: 1px solid #282e2a;
+    }
+
+    .privacy { color: #87918a; font-size: 12px; }
+    button {
+      min-width: 142px;
+      padding: 11px 17px;
+      border: 0;
+      border-radius: 8px;
+      background: #75d99b;
+      color: #102017;
+      cursor: pointer;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      transition: background .15s, transform .15s;
+    }
+
+    button:hover { background: #8be8ad; transform: translateY(-1px); }
+    button.stop { border: 1px solid #3a443d; background: #222923; color: #d3dad4; }
+    button.stop:hover { background: #2a332d; }
+
+    .notes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 25px;
+    }
+
+    .note { padding: 17px 18px; border: 1px solid #252c27; border-radius: 11px; background: rgba(23, 27, 24, .64); }
+    .note strong { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 650; }
+    .note span { color: #8e9891; font-size: 12px; line-height: 1.55; }
+    footer { padding: 22px 0 34px; color: #68716b; text-align: center; font-size: 11px; }
+
+    @media (max-width: 650px) {
+      .shell { width: min(100% - 30px, 1120px); }
+      main { padding-top: 45px; }
+      .intro { margin-bottom: 25px; }
+      .viewport { aspect-ratio: 4 / 3; }
+      .notes { grid-template-columns: 1fr; gap: 10px; }
+      .controls { align-items: flex-start; flex-direction: column; }
+      button { width: 100%; }
+      .camera-name { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="shell">
+    <div class="brand"><span class="brand-mark">⌖</span> Local Vision Studio</div>
+    <div class="local-tag"><i></i> Runs on this computer</div>
+  </header>
+
+  <main class="shell">
+    <section class="intro">
+      <div class="eyebrow">Private by design</div>
+      <h1>See the face.<br>Read the expression.</h1>
+      <p>Start your local camera to see detected faces labeled with the model’s estimated expression and confidence.</p>
+    </section>
+
+    <section class="studio" aria-label="Live face detection">
+      <div class="studio-bar">
+        <div class="live-label"><span id="statusDot" class="status-dot"></span><span id="statusText">Camera is off</span></div>
+        <span class="camera-name">OpenCV · ViT expression model</span>
+      </div>
+      <div class="viewport">
+        <img id="feed" alt="Live camera feed with face detection" hidden>
+        <div id="placeholder" class="placeholder">
+          <div class="camera-icon">▣</div>
+          <h2 id="messageTitle">Your camera preview will appear here</h2>
+          <p id="messageText">Select “Start camera” when you’re ready. Keep your face visible and well lit for best results.</p>
+        </div>
+      </div>
+      <div class="controls">
+        <span class="privacy">Local processing · No video is saved</span>
+        <button id="toggleCamera" type="button">Start camera</button>
+      </div>
+    </section>
+
+    <section class="notes" aria-label="About this demo">
+      <div class="note"><strong>Expression estimates</strong><span>Each face shows the model’s top expression prediction and confidence.</span></div>
+      <div class="note"><strong>Local-only</strong><span>The app listens on your computer only; no cloud service is used.</span></div>
+      <div class="note"><strong>To stop</strong><span>Press “Stop camera” or close this browser tab to release the camera. Predictions are estimates, not definitive emotions.</span></div>
+    </section>
+  </main>
+
+  <footer class="shell">Local Vision Studio · Powered by Python, OpenCV, and a vision transformer</footer>
+
+  <script>
+    const feed = document.getElementById("feed");
+    const placeholder = document.getElementById("placeholder");
+    const messageTitle = document.getElementById("messageTitle");
+    const messageText = document.getElementById("messageText");
+    const toggleCamera = document.getElementById("toggleCamera");
+    const statusText = document.getElementById("statusText");
+    const statusDot = document.getElementById("statusDot");
+    let active = false;
+
+    function stopCamera() {
+      active = false;
+      feed.removeAttribute("src");
+      feed.hidden = true;
+      placeholder.hidden = false;
+      statusText.textContent = "Camera is off";
+      statusDot.classList.remove("active");
+      toggleCamera.textContent = "Start camera";
+      toggleCamera.classList.remove("stop");
+    }
+
+    toggleCamera.addEventListener("click", () => {
+      if (active) {
+        stopCamera();
+        messageTitle.textContent = "Your camera preview will appear here";
+        messageText.textContent = "Select “Start camera” when you’re ready. Keep your face visible and well lit for best results.";
+        messageText.classList.remove("error");
+        return;
+      }
+
+      active = true;
+      feed.hidden = false;
+      placeholder.hidden = true;
+      statusText.textContent = "Connecting to camera…";
+      statusDot.classList.add("active");
+      toggleCamera.textContent = "Stop camera";
+      toggleCamera.classList.add("stop");
+      feed.src = "/video_feed?start=" + Date.now();
+    });
+
+    feed.addEventListener("load", () => {
+      if (active) statusText.textContent = "Live detection";
+    });
+
+    feed.addEventListener("error", () => {
+      if (!active) return;
+      stopCamera();
+      messageTitle.textContent = "Camera could not be opened";
+      messageText.textContent = "Check that a camera is connected and not being used by another app, then try again.";
+      messageText.classList.add("error");
+    });
+  </script>
+</body>
+</html>
