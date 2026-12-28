@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101311">
-  <title>Face &amp; Expression Detection — Local Studio</title>
+  <title>Face &amp; Expression Detection — Cloudflare Pages</title>
   <style>
     :root {
       color-scheme: dark;
@@ -118,6 +118,7 @@
     }
 
     #feed { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: contain; }
+    #cameraSource { display: none; }
     .placeholder { max-width: 370px; padding: 24px; text-align: center; }
     .camera-icon {
       display: grid;
@@ -196,107 +197,42 @@
 </head>
 <body>
   <header class="shell">
-    <div class="brand"><span class="brand-mark">⌖</span> Local Vision Studio</div>
-    <div class="local-tag"><i></i> <span id="deploymentLabel">Runs on this computer</span></div>
+    <div class="brand"><span class="brand-mark">⌖</span> Vision Studio</div>
+    <div class="local-tag"><i></i> <span>Cloudflare Pages</span></div>
   </header>
 
   <main class="shell">
     <section class="intro">
-      <div class="eyebrow">Private by design</div>
+      <div class="eyebrow">Face and expression detection demo</div>
       <h1>See the face.<br>Read the expression.</h1>
-      <p>This project detects faces and estimates expressions. The Vercel page is a landing page; live camera processing runs locally on your computer.</p>
+      <p>This Cloudflare Pages deployment serves the project landing page. Live face and expression detection is not enabled because Pages does not run this project's Python and PyTorch inference server.</p>
     </section>
 
     <section class="studio" aria-label="Live face detection">
       <div class="studio-bar">
-        <div class="live-label"><span id="statusDot" class="status-dot"></span><span id="statusText">Camera is off</span></div>
+        <div class="live-label"><span class="status-dot"></span><span>Static demo only</span></div>
         <span class="camera-name">OpenCV · ViT expression model</span>
       </div>
       <div class="viewport">
-        <img id="feed" alt="Live camera feed with face detection" hidden>
         <div id="placeholder" class="placeholder">
           <div class="camera-icon">▣</div>
-          <h2 id="messageTitle">Your camera preview will appear here</h2>
-          <p id="messageText">Select “Start camera” when you’re ready. Keep your face visible and well lit for best results.</p>
+          <h2>Live detection is not deployed</h2>
+          <p>Cloudflare Pages hosts this static page only. The Python inference service must be deployed separately before camera detection can work.</p>
         </div>
       </div>
       <div class="controls">
-        <span class="privacy">Local processing · No video is saved</span>
-        <button id="toggleCamera" type="button">Start camera</button>
+        <span class="privacy">Camera is not requested · No frames are sent</span>
+        <button type="button" disabled>Live detection unavailable</button>
       </div>
     </section>
 
     <section class="notes" aria-label="About this demo">
-      <div class="note"><strong>Expression estimates</strong><span>Each face shows the model’s top expression prediction and confidence.</span></div>
-      <div class="note"><strong>Local-only</strong><span>Live camera frames are processed by the local app and are not uploaded or saved.</span></div>
-      <div class="note"><strong>To stop</strong><span>Press “Stop camera” or close this browser tab to release the camera. Predictions are estimates, not definitive emotions.</span></div>
+      <div class="note"><strong>Expression estimates</strong><span>Each detected face shows the model’s top expression prediction and confidence.</span></div>
+      <div class="note"><strong>Cloudflare Pages</strong><span>This deployment contains only the static website, not the Python inference server.</span></div>
+      <div class="note"><strong>Next step</strong><span>Deploy a compatible Python backend separately and connect it before enabling live camera detection.</span></div>
     </section>
   </main>
 
-  <footer class="shell">Local Vision Studio · Powered by Python, OpenCV, and a vision transformer</footer>
-
-  <script>
-    const feed = document.getElementById("feed");
-    const placeholder = document.getElementById("placeholder");
-    const messageTitle = document.getElementById("messageTitle");
-    const messageText = document.getElementById("messageText");
-    const toggleCamera = document.getElementById("toggleCamera");
-    const statusText = document.getElementById("statusText");
-    const statusDot = document.getElementById("statusDot");
-    const deploymentLabel = document.getElementById("deploymentLabel");
-    let active = false;
-
-    const isLocalApp = ["localhost", "127.0.0.1"].includes(window.location.hostname);
-    if (!isLocalApp) {
-      deploymentLabel.textContent = "Vercel landing page";
-      statusText.textContent = "Local app required";
-      messageTitle.textContent = "Live detection runs locally";
-      messageText.textContent = "To use the camera, run `python local_server.py` in the project folder, then open http://127.0.0.1:8000.";
-      toggleCamera.textContent = "Run local app to detect";
-      toggleCamera.disabled = true;
-    }
-
-    function stopCamera() {
-      active = false;
-      feed.removeAttribute("src");
-      feed.hidden = true;
-      placeholder.hidden = false;
-      statusText.textContent = "Camera is off";
-      statusDot.classList.remove("active");
-      toggleCamera.textContent = "Start camera";
-      toggleCamera.classList.remove("stop");
-    }
-
-    toggleCamera.addEventListener("click", () => {
-      if (active) {
-        stopCamera();
-        messageTitle.textContent = "Your camera preview will appear here";
-        messageText.textContent = "Select “Start camera” when you’re ready. Keep your face visible and well lit for best results.";
-        messageText.classList.remove("error");
-        return;
-      }
-
-      active = true;
-      feed.hidden = false;
-      placeholder.hidden = true;
-      statusText.textContent = "Connecting to camera…";
-      statusDot.classList.add("active");
-      toggleCamera.textContent = "Stop camera";
-      toggleCamera.classList.add("stop");
-      feed.src = "/video_feed?start=" + Date.now();
-    });
-
-    feed.addEventListener("load", () => {
-      if (active) statusText.textContent = "Live detection";
-    });
-
-    feed.addEventListener("error", () => {
-      if (!active) return;
-      stopCamera();
-      messageTitle.textContent = "Camera could not be opened";
-      messageText.textContent = "Check that a camera is connected and not being used by another app, then try again.";
-      messageText.classList.add("error");
-    });
-  </script>
+  <footer class="shell">Face &amp; Expression Detection · Cloudflare Pages static demo</footer>
 </body>
 </html>
