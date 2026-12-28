@@ -31,9 +31,9 @@ expressions. A complete hosted version must capture frames in the browser,
 send them to a separate Python inference service, and display the annotated
 results.
 
-Cloudflare Pages builds the static site by copying `index.html` to the `public`
-output directory. No Python source or Python dependencies are included in the
-published site.
+Cloudflare Pages serves the static site from the `public` directory, which
+contains only the landing page. No Python source or Python dependencies are
+included in the published site.
 
 ## Tools and Requirements
 
@@ -48,8 +48,9 @@ published site.
 ## Deployment
 
 Follow [CLOUDFLARE_PAGES.md](./CLOUDFLARE_PAGES.md) to connect the GitHub
-repository and configure the Pages build. The page is static; a compatible
-Python backend must be deployed separately for live detection.
+repository and configure the Pages site. Run `npm run build` before committing
+page changes to update the static `public` copy. The page is static; a
+compatible Python backend must be deployed separately for live detection.
 
 ## Scope and Limitations
 

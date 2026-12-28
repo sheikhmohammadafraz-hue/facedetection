@@ -14,18 +14,20 @@ remain unavailable until a compatible backend is deployed separately.
 4. Configure the build:
    - Production branch: `main`
    - Framework preset: **None**
-   - Build command: `npm run build`
-   - Build output directory: `public`
-   - Root directory: `/`
+   - Build command: leave blank
+   - Build output directory: `/`
+   - Root directory: `/public`
 5. Select **Save and Deploy**.
 
-The build script copies only `index.html` into `public`, so Python source and
-dependency files are not included in the published site.
+The `public` directory contains only the static page, so Cloudflare does not
+scan or install the Python backend dependencies. Before pushing page changes,
+run `npm run build` from the repository root and include the generated
+`public/index.html` in the commit.
 
 ## Update the site
 
-Push changes to the GitHub `main` branch. Cloudflare Pages will build and
-publish the new static site automatically.
+Push changes to the GitHub `main` branch. Cloudflare Pages will publish the
+static site automatically.
 
 ## Live detection limitation
 
